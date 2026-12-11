@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 320" role="img" aria-label="Lambang Kota Batu">
+  <!-- Outer Shield Red Border & White Fill -->
+  <path d="M18 14 H242 V186 C242 248 186 286 130 306 C74 286 18 248 18 186 Z" fill="#ffffff" stroke="#d9251d" stroke-width="5" stroke-linejoin="round" />
+  <path d="M24 20 H236 V184 C236 242 183 278 130 298 C77 278 24 242 24 184 Z" fill="none" stroke="#1f2937" stroke-width="1.5" />
+
+  <!-- Top Text: KOTA BATU -->
+  <text x="130" y="64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="37" letter-spacing="1.5" fill="#18181b">KOTA BATU</text>
+
+  <!-- Green Inner Shield Field with Star Notch -->
+  <path d="M28 84 H110 L130 58 L150 84 H232 V184 C232 238 181 273 130 292 C79 273 28 238 28 184 Z" fill="#009e49" />
+
+  <!-- Yellow 5-Pointed Star -->
+  <polygon points="130,66 134.8,79.5 149,79.5 137.5,87.8 141.8,101 130,92.8 118.2,101 122.5,87.8 111,79.5 125.2,79.5" fill="#facc15" />
+
+  <!-- Blue Mountain Silhouette -->
+  <path d="M38 175 Q95 145 124 104 L136 104 Q165 145 222 175 Z" fill="#0ea5e9" />
+
+  <!-- Paddy Terraces White Grid Lines -->
+  <g stroke="#ffffff" stroke-width="2" opacity="0.9">
+    <line x1="36" y1="184" x2="224" y2="184" />
+    <line x1="36" y1="196" x2="224" y2="196" />
+    <line x1="44" y1="210" x2="216" y2="210" />
+    <line x1="88" y1="176" x2="48" y2="222" />
+    <line x1="112" y1="176" x2="90" y2="222" />
+    <line x1="148" y1="176" x2="170" y2="222" />
+    <line x1="172" y1="176" x2="212" y2="222" />
+  </g>
+
+  <!-- Black Stepped Candi / Temple Gate -->
+  <path d="M126 118 H134 V126 H142 V134 H150 V142 H158 V152 H164 V166 H156 V174 H164 V188 H168 V196 H92 V188 H96 V174 H104 V166 H96 V152 H102 V142 H110 V134 H118 V126 H126 Z" fill="#18181b" />
+
+  <!-- Inner Blue/Yellow Keris inside Candi -->
+  <path d="M130 134 C135 146 138 158 134 176 L138 181 C138 185 133 188 128 186 C125 184 126 180 129 178 C124 164 124 150 130 134 Z" fill="#facc15" stroke="#0ea5e9" stroke-width="2.5" />
+
+  <!-- Left Yellow Rice Stalk (Padi) -->
+  <path d="M74 222 C44 190 38 134 98 92" fill="none" stroke="#fde047" stroke-width="3" />
+  <g fill="#facc15" stroke="#a16207" stroke-width="0.7">
+    <ellipse cx="94" cy="97" rx="8" ry="4" transform="rotate(-25 94 97)" />
+    <ellipse cx="82" cy="105" rx="8" ry="4" transform="rotate(-35 82 105)" />
+    <ellipse cx="71" cy="115" rx="8" ry="4" transform="rotate(-45 71 115)" />
+    <ellipse cx="62" cy="127" rx="8" ry="4" transform="rotate(-55 62 127)" />
+    <ellipse cx="56" cy="141" rx="8" ry="4" transform="rotate(-65 56 141)" />
+    <ellipse cx="53" cy="156" rx="8" ry="4" transform="rotate(-75 53 156)" />
+    <ellipse cx="53" cy="171" rx="8" ry="4" transform="rotate(-85 53 171)" />
+    <ellipse cx="57" cy="186" rx="8" ry="4" transform="rotate(-100 57 186)" />
+    <ellipse cx="64" cy="200" rx="8" ry="4" transform="rotate(-115 64 200)" />
+    <ellipse cx="73" cy="212" rx="7" ry="3.8" transform="rotate(-130 73 212)" />
+  </g>
+
+  <!-- Right White Cotton Stalk (Kapas) -->
+  <path d="M186 222 C216 190 222 134 162 92" fill="none" stroke="#14532d" stroke-width="3" />
+  <g fill="#ffffff" stroke="#1e293b" stroke-width="1">
+    <circle cx="166" cy="97" r="6.5" />
+    <circle cx="177" cy="106" r="6.5" />
+    <circle cx="188" cy="117" r="7" />
+    <circle cx="197" cy="130" r="7" />
+    <circle cx="204" cy="145" r="7" />
+    <circle cx="207" cy="160" r="7" />
+    <circle cx="206" cy="176" r="7" />
+    <circle cx="202" cy="191" r="7" />
+    <circle cx="194" cy="205" r="6.5" />
+    <circle cx="184" cy="217" r="6.5" />
+  </g>
+
+  <!-- Bottom Chain Links -->
+  <g fill="none" stroke="#18181b" stroke-width="4.5">
+    <ellipse cx="92" cy="248" rx="14" ry="7" transform="rotate(15 92 248)" />
+    <ellipse cx="117" cy="253" rx="14" ry="7" transform="rotate(5 117 253)" />
+    <ellipse cx="143" cy="253" rx="14" ry="7" transform="rotate(-5 143 253)" />
+    <ellipse cx="168" cy="248" rx="14" ry="7" transform="rotate(-15 168 248)" />
+  </g>
+
+  <!-- White Motto Ribbon: HAKARYO GUNO MAMAYU BAWONO -->
+  <path d="M62 214 Q130 198 198 214 L204 234 Q130 218 56 234 Z" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+  <text x="130" y="222" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="10.2" fill="#18181b">HAKARYO GUNO MAMAYU BAWONO</text>
+</svg>

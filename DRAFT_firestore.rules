@@ -1,0 +1,303 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'rmanpromuh@gmail.com';
+    }
+
+    function hasUserDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userDocData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveUser() {
+      return isVerifiedUser() && (
+        isBootstrappedAdmin() ||
+        (hasUserDoc() && userDocData().active == true)
+      );
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isActiveUser() && userDocData().role == 'admin'
+      );
+    }
+
+    function isOperatorOrAdmin() {
+      return isAdmin() || (
+        isActiveUser() && userDocData().role == 'operator'
+      );
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'jabatan', 'bidang', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'role', 'jabatan', 'bidang', 'active', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.role in ['admin', 'operator', 'viewer']
+        && data.jabatan is string && data.jabatan.size() <= 120
+        && data.bidang is string && data.bidang.size() <= 120
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidArchive(data) {
+      return data.keys().hasAll([
+          'nomorTetap', 'nomorBoks', 'kode', 'indeks', 'uraianMasalah',
+          'tahun', 'jumlah', 'tingkatPerkembangan', 'skkad', 'instansiHeader',
+          'statusPenyerahan', 'hasAttachment', 'createdBy', 'createdByName',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'nomorTetap', 'nomorBoks', 'kode', 'indeks', 'uraianMasalah',
+          'tahun', 'jumlah', 'tingkatPerkembangan', 'skkad', 'instansiHeader',
+          'statusPenyerahan', 'stikerBoxPrinted', 'stikerBoxPrintedAt',
+          'beritaAcaraId', 'beritaAcaraNomor', 'tanggalSerahTerima',
+          'hasAttachment', 'attachmentName', 'attachmentMime',
+          'createdBy', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.nomorTetap is number && data.nomorTetap >= 1 && data.nomorTetap <= 999999
+        && data.nomorBoks is number && data.nomorBoks >= 1 && data.nomorBoks <= 999999
+        && data.kode is string && data.kode.size() >= 1 && data.kode.size() <= 32
+        && data.indeks is string && data.indeks.size() >= 1 && data.indeks.size() <= 120
+        && data.uraianMasalah is string && data.uraianMasalah.size() >= 1 && data.uraianMasalah.size() <= 2000
+        && data.tahun is number && data.tahun >= 1945 && data.tahun <= 2100
+        && data.jumlah is string && data.jumlah.size() >= 1 && data.jumlah.size() <= 64
+        && data.tingkatPerkembangan in ['Asli', 'Copy', 'Salinan', 'Pertinggal', 'Tembusan']
+        && data.skkad in ['Terbuka', 'Terbatas', 'Rahasia']
+        && data.instansiHeader is string && data.instansiHeader.size() >= 1 && data.instansiHeader.size() <= 200
+        && data.statusPenyerahan in ['record_center', 'depo_arsip']
+        && (!('stikerBoxPrinted' in data) || data.stikerBoxPrinted is bool)
+        && (!('stikerBoxPrintedAt' in data) || (data.stikerBoxPrintedAt is string && data.stikerBoxPrintedAt.size() <= 32))
+        && (!('beritaAcaraId' in data) || (data.beritaAcaraId is string && data.beritaAcaraId.size() <= 128))
+        && (!('beritaAcaraNomor' in data) || (data.beritaAcaraNomor is string && data.beritaAcaraNomor.size() <= 120))
+        && (!('tanggalSerahTerima' in data) || (data.tanggalSerahTerima is string && data.tanggalSerahTerima.size() <= 32))
+        && data.hasAttachment is bool
+        && (!('attachmentName' in data) || (data.attachmentName is string && data.attachmentName.size() <= 255))
+        && (!('attachmentMime' in data) || (data.attachmentMime is string && data.attachmentMime.size() <= 100))
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAttachment(data, archiveId) {
+      return data.keys().hasAll([
+          'archiveId', 'fileName', 'mimeType', 'sizeBytes', 'dataUrl',
+          'uploadedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'archiveId', 'fileName', 'mimeType', 'sizeBytes', 'dataUrl',
+          'uploadedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.archiveId is string && data.archiveId == archiveId && data.archiveId.size() <= 128
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 255
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 100
+        && data.sizeBytes is number && data.sizeBytes >= 1 && data.sizeBytes <= 900000
+        && data.dataUrl is string && data.dataUrl.size() >= 10 && data.dataUrl.size() <= 900000
+        && data.uploadedBy is string && data.uploadedBy.size() >= 1 && data.uploadedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBeritaAcara(data) {
+      return data.keys().hasAll([
+          'nomorSurat', 'tanggal', 'pihakPertamaNama', 'pihakPertamaNip',
+          'pihakPertamaJabatan', 'pihakKeduaNama', 'pihakKeduaNip',
+          'pihakKeduaJabatan', 'lokasi', 'catatan', 'archiveIds',
+          'totalBerkas', 'createdBy', 'createdByName', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'nomorSurat', 'tanggal', 'pihakPertamaNama', 'pihakPertamaNip',
+          'pihakPertamaJabatan', 'pihakKeduaNama', 'pihakKeduaNip',
+          'pihakKeduaJabatan', 'lokasi', 'catatan', 'archiveIds',
+          'totalBerkas', 'createdBy', 'createdByName', 'createdAt'
+        ])
+        && data.nomorSurat is string && data.nomorSurat.size() >= 1 && data.nomorSurat.size() <= 120
+        && data.tanggal is string && data.tanggal.size() >= 1 && data.tanggal.size() <= 32
+        && data.pihakPertamaNama is string && data.pihakPertamaNama.size() >= 1 && data.pihakPertamaNama.size() <= 120
+        && data.pihakPertamaNip is string && data.pihakPertamaNip.size() <= 64
+        && data.pihakPertamaJabatan is string && data.pihakPertamaJabatan.size() >= 1 && data.pihakPertamaJabatan.size() <= 160
+        && data.pihakKeduaNama is string && data.pihakKeduaNama.size() >= 1 && data.pihakKeduaNama.size() <= 120
+        && data.pihakKeduaNip is string && data.pihakKeduaNip.size() <= 64
+        && data.pihakKeduaJabatan is string && data.pihakKeduaJabatan.size() >= 1 && data.pihakKeduaJabatan.size() <= 160
+        && data.lokasi is string && data.lokasi.size() >= 1 && data.lokasi.size() <= 160
+        && data.catatan is string && data.catatan.size() <= 1000
+        && data.archiveIds is list && data.archiveIds.size() >= 1 && data.archiveIds.size() <= 100 && data.archiveIds[0] is string
+        && data.totalBerkas is number && data.totalBerkas >= 1 && data.totalBerkas <= 100
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    function isValidArchiveCode(data) {
+      return data.keys().hasAll([
+          'kode', 'indeks', 'kategori', 'keterangan', 'aktif',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'kode', 'indeks', 'kategori', 'keterangan', 'aktif',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.kode is string && data.kode.size() >= 1 && data.kode.size() <= 32
+        && data.indeks is string && data.indeks.size() >= 1 && data.indeks.size() <= 120
+        && data.kategori is string && data.kategori.size() >= 1 && data.kategori.size() <= 120
+        && data.keterangan is string && data.keterangan.size() <= 500
+        && data.aktif is bool
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin() || (isActiveUser() && resource.data.uid == request.auth.uid);
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            incoming().uid == request.auth.uid &&
+            (
+              (isBootstrappedAdmin() && incoming().role == 'admin' && incoming().active == true) ||
+              (!isBootstrappedAdmin() && incoming().role == 'viewer' && incoming().active == true)
+            )
+          )
+        );
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            incoming().role == existing().role &&
+            incoming().active == existing().active &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'jabatan', 'bidang', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid;
+    }
+
+    match /archives/{archiveId} {
+      allow get: if isValidId(archiveId) && isActiveUser();
+      allow list: if isActiveUser() && resource.data.statusPenyerahan in ['record_center', 'depo_arsip'];
+      allow create: if isValidId(archiveId)
+        && isOperatorOrAdmin()
+        && isValidArchive(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(archiveId)
+        && isOperatorOrAdmin()
+        && isValidArchive(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'nomorTetap', 'nomorBoks', 'kode', 'indeks', 'uraianMasalah',
+            'tahun', 'jumlah', 'tingkatPerkembangan', 'skkad', 'instansiHeader',
+            'statusPenyerahan', 'stikerBoxPrinted', 'stikerBoxPrintedAt',
+            'beritaAcaraId', 'beritaAcaraNomor', 'tanggalSerahTerima',
+            'hasAttachment', 'attachmentName', 'attachmentMime', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(archiveId) && isAdmin();
+    }
+
+    match /archiveAttachments/{archiveId} {
+      allow get: if isValidId(archiveId) && isActiveUser();
+      allow list: if isAdmin();
+      allow create: if isValidId(archiveId)
+        && isOperatorOrAdmin()
+        && isValidAttachment(incoming(), archiveId)
+        && incoming().uploadedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(archiveId)
+        && isOperatorOrAdmin()
+        && isValidAttachment(incoming(), archiveId)
+        && incoming().archiveId == existing().archiveId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fileName', 'mimeType', 'sizeBytes', 'dataUrl', 'uploadedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(archiveId) && isOperatorOrAdmin();
+    }
+
+    match /beritaAcara/{baId} {
+      allow get: if isValidId(baId) && isActiveUser();
+      allow list: if isActiveUser() && resource.data.totalBerkas >= 1;
+      allow create: if isValidId(baId)
+        && isOperatorOrAdmin()
+        && isValidBeritaAcara(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(baId) && isAdmin();
+    }
+
+    match /archiveCodes/{codeId} {
+      allow get: if isValidId(codeId) && isActiveUser();
+      allow list: if isActiveUser() && resource.data.kode is string && resource.data.indeks is string;
+      allow create: if isValidId(codeId)
+        && isOperatorOrAdmin()
+        && isValidArchiveCode(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(codeId)
+        && isOperatorOrAdmin()
+        && isValidArchiveCode(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'kode', 'indeks', 'kategori', 'keterangan', 'aktif', 'updatedAt'
+        ]);
+      allow delete: if isValidId(codeId) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna SADITA Distan KP Kota Batu beserta peran RBAC (admin, operator, viewer).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["admin", "operator", "viewer"] },
+        "jabatan": { "type": "string", "maxLength": 120 },
+        "bidang": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "jabatan", "bidang", "active", "createdAt", "updatedAt"]
+    },
+    "Archive": {
+      "title": "Archive",
+      "description": "Data daftar arsip dinas dengan status penyerahan ke Depo Arsip dan status cetak stiker box.",
+      "type": "object",
+      "properties": {
+        "nomorTetap": { "type": "number" },
+        "nomorBoks": { "type": "number" },
+        "kode": { "type": "string", "maxLength": 32 },
+        "indeks": { "type": "string", "maxLength": 120 },
+        "uraianMasalah": { "type": "string", "maxLength": 2000 },
+        "tahun": { "type": "number" },
+        "jumlah": { "type": "string", "maxLength": 64 },
+        "tingkatPerkembangan": { "type": "string", "enum": ["Asli", "Copy", "Salinan", "Pertinggal", "Tembusan"] },
+        "skkad": { "type": "string", "enum": ["Terbuka", "Terbatas", "Rahasia"] },
+        "instansiHeader": { "type": "string", "maxLength": 200 },
+        "statusPenyerahan": { "type": "string", "enum": ["record_center", "depo_arsip"] },
+        "stikerBoxPrinted": { "type": "boolean" },
+        "stikerBoxPrintedAt": { "type": "string", "maxLength": 32 },
+        "beritaAcaraId": { "type": "string", "maxLength": 128 },
+        "beritaAcaraNomor": { "type": "string", "maxLength": 120 },
+        "tanggalSerahTerima": { "type": "string", "maxLength": 32 },
+        "hasAttachment": { "type": "boolean" },
+        "attachmentName": { "type": "string", "maxLength": 255 },
+        "attachmentMime": { "type": "string", "maxLength": 100 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nomorTetap",
+        "nomorBoks",
+        "kode",
+        "indeks",
+        "uraianMasalah",
+        "tahun",
+        "jumlah",
+        "tingkatPerkembangan",
+        "skkad",
+        "instansiHeader",
+        "statusPenyerahan",
+        "hasAttachment",
+        "createdBy",
+        "createdByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ArchiveAttachment": {
+      "title": "ArchiveAttachment",
+      "description": "Lampiran hasil scan/foto arsip yang disimpan terpisah agar dokumen utama tetap ringan.",
+      "type": "object",
+      "properties": {
+        "archiveId": { "type": "string", "maxLength": 128 },
+        "fileName": { "type": "string", "maxLength": 255 },
+        "mimeType": { "type": "string", "maxLength": 100 },
+        "sizeBytes": { "type": "number" },
+        "dataUrl": { "type": "string", "maxLength": 900000 },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["archiveId", "fileName", "mimeType", "sizeBytes", "dataUrl", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "BeritaAcara": {
+      "title": "BeritaAcara",
+      "description": "Dokumen resmi Berita Acara Serah Terima Arsip ke Depo Arsip Kota Batu.",
+      "type": "object",
+      "properties": {
+        "nomorSurat": { "type": "string", "maxLength": 120 },
+        "tanggal": { "type": "string", "maxLength": 32 },
+        "pihakPertamaNama": { "type": "string", "maxLength": 120 },
+        "pihakPertamaNip": { "type": "string", "maxLength": 64 },
+        "pihakPertamaJabatan": { "type": "string", "maxLength": 160 },
+        "pihakKeduaNama": { "type": "string", "maxLength": 120 },
+        "pihakKeduaNip": { "type": "string", "maxLength": 64 },
+        "pihakKeduaJabatan": { "type": "string", "maxLength": 160 },
+        "lokasi": { "type": "string", "maxLength": 160 },
+        "catatan": { "type": "string", "maxLength": 1000 },
+        "archiveIds": { "type": "array" },
+        "totalBerkas": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nomorSurat",
+        "tanggal",
+        "pihakPertamaNama",
+        "pihakPertamaNip",
+        "pihakPertamaJabatan",
+        "pihakKeduaNama",
+        "pihakKeduaNip",
+        "pihakKeduaJabatan",
+        "lokasi",
+        "catatan",
+        "archiveIds",
+        "totalBerkas",
+        "createdBy",
+        "createdByName",
+        "createdAt"
+      ]
+    },
+    "ArchiveCode": {
+      "title": "ArchiveCode",
+      "description": "Master daftar kode klasifikasi dan indeks arsip untuk konsistensi penginputan.",
+      "type": "object",
+      "properties": {
+        "kode": { "type": "string", "maxLength": 32 },
+        "indeks": { "type": "string", "maxLength": 120 },
+        "kategori": { "type": "string", "maxLength": 120 },
+        "keterangan": { "type": "string", "maxLength": 500 },
+        "aktif": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kode", "indeks", "kategori", "keterangan", "aktif", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna dan peran akses (admin, operator, viewer)."
+    },
+    "/archives/{archiveId}": {
+      "schema": { "$ref": "#/entities/Archive" },
+      "description": "Daftar arsip aktif/inaktif Distan KP Kota Batu beserta status penyerahan dan status cetak stiker box."
+    },
+    "/archiveAttachments/{archiveId}": {
+      "schema": { "$ref": "#/entities/ArchiveAttachment" },
+      "description": "Lampiran gambar hasil scan atau foto kamera arsip."
+    },
+    "/beritaAcara/{baId}": {
+      "schema": { "$ref": "#/entities/BeritaAcara" },
+      "description": "Riwayat Berita Acara Serah Terima Arsip ke Depo Arsip."
+    },
+    "/archiveCodes/{codeId}": {
+      "schema": { "$ref": "#/entities/ArchiveCode" },
+      "description": "Master kode klasifikasi arsip dan indeks surat."
+    }
+  }
+}

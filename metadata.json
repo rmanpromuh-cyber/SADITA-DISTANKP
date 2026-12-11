@@ -1,0 +1,6 @@
+{
+  "name": "SADITA Distan KP Kota Batu",
+  "description": "Satu Data, Satu Arsip, Satu Akses — Sistem Pengelolaan Arsip, Kode Klasifikasi, Stiker Box, dan Berita Acara Serah Terima Dinas Pertanian dan Ketahanan Pangan Kota Batu.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
